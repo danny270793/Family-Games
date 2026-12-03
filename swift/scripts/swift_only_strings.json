@@ -18,5 +18,77 @@
   "ok": {
     "en": "OK",
     "es": "OK"
+  },
+  "syncBannerConflict": {
+    "en": "%@ to review",
+    "es": "%@ por revisar"
+  },
+  "syncBannerPending": {
+    "en": "%@ to send",
+    "es": "%@ por enviar"
+  },
+  "syncBannerOffline": {
+    "en": "Offline, %@ to send",
+    "es": "Sin conexión, %@ por enviar"
+  },
+  "syncAllSent": {
+    "en": "Everything is sent",
+    "es": "Todo está enviado"
+  },
+  "syncConflictSection": {
+    "en": "Needs your decision",
+    "es": "Requiere tu decisión"
+  },
+  "syncConflictExplain": {
+    "en": "The same record changed somewhere else. Choose which version to keep.",
+    "es": "El mismo registro cambió en otro lugar. Elige qué versión conservar."
+  },
+  "syncWaitingSection": {
+    "en": "Waiting to send",
+    "es": "Esperando envío"
+  },
+  "syncSendNow": {
+    "en": "Send now",
+    "es": "Enviar ahora"
+  },
+  "syncTitle": {
+    "en": "Sync",
+    "es": "Sincronización"
+  },
+  "syncMine": {
+    "en": "My version",
+    "es": "Mi versión"
+  },
+  "syncServer": {
+    "en": "Other version",
+    "es": "Otra versión"
+  },
+  "syncKeepMine": {
+    "en": "Keep mine",
+    "es": "Conservar la mía"
+  },
+  "syncUseServer": {
+    "en": "Use the other version",
+    "es": "Usar la otra versión"
+  },
+  "syncServerGone": {
+    "en": "Deleted elsewhere",
+    "es": "Eliminado en otro lugar"
+  },
+  "syncDeleteLine": {
+    "en": "Delete: %@",
+    "es": "Eliminar: %@"
+  },
+  "syncUnsentWarning": {
+    "en": "%@ changes haven't been sent and will be lost.",
+    "es": "%@ cambios no se han enviado y se perderán."
+  },
+  "addPlayerNeedsConnection": {
+    "en": "Adding a player needs a connection.",
+    "es": "Agregar un jugador requiere conexión."
+  },
+  "done": {
+    "en": "Done",
+    "es": "Listo"
   }
 }
