@@ -15,7 +15,7 @@ let package = Package(
   targets: [
     // Entities, scoring, standings, win series and records. No I/O.
     .target(name: "FamilyCore"),
-    // Supabase repository for the fg_ tables and RPCs.
+    // Supabase repository for the fg_ tables and RPCs, and the device copy that sits in front of it.
     .target(
       name: "FamilyData",
       dependencies: [
@@ -24,5 +24,6 @@ let package = Package(
       ]
     ),
     .testTarget(name: "FamilyCoreTests", dependencies: ["FamilyCore"]),
+    .testTarget(name: "FamilyDataTests", dependencies: ["FamilyData"]),
   ]
 )
