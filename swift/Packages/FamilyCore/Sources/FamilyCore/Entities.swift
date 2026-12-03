@@ -13,13 +13,19 @@ public enum WonderCategory: String, CaseIterable, Sendable {
   case maravilla, monedas, rojo, azul, amarillo, verde, morado
 }
 
-public struct GameMember: Identifiable, Sendable, Equatable {
+public struct GameMember: Identifiable, Sendable, Equatable, Codable {
   public var id: String
   public var userId: String
   public var email: String
+
+  public init(id: String, userId: String, email: String) {
+    self.id = id
+    self.userId = userId
+    self.email = email
+  }
 }
 
-public struct MatchScore: Sendable, Equatable {
+public struct MatchScore: Sendable, Equatable, Codable {
   public var userId: String
   public var email: String
   public var points: Int
@@ -30,6 +36,22 @@ public struct MatchScore: Sendable, Equatable {
   public var amarillo: Int
   public var verde: Int
   public var morado: Int
+
+  public init(
+    userId: String, email: String, points: Int, maravilla: Int = 0, monedas: Int = 0, rojo: Int = 0,
+    azul: Int = 0, amarillo: Int = 0, verde: Int = 0, morado: Int = 0
+  ) {
+    self.userId = userId
+    self.email = email
+    self.points = points
+    self.maravilla = maravilla
+    self.monedas = monedas
+    self.rojo = rojo
+    self.azul = azul
+    self.amarillo = amarillo
+    self.verde = verde
+    self.morado = morado
+  }
 
   public var line: ScoreLine { ScoreLine(userId: userId, email: email, points: points) }
 
@@ -51,15 +73,25 @@ public struct MatchScore: Sendable, Equatable {
   }
 }
 
-public struct GameMatch: Identifiable, Sendable, Equatable {
+public struct GameMatch: Identifiable, Sendable, Equatable, Codable {
   public var id: String
   public var playedAt: Date
   public var scores: [MatchScore]
+  /// The server's `updated_at` for this match, the version the device last saw. Nil for a match
+  /// created on this device that the server has not confirmed yet.
+  public var updatedAt: Date?
+
+  public init(id: String, playedAt: Date, scores: [MatchScore], updatedAt: Date? = nil) {
+    self.id = id
+    self.playedAt = playedAt
+    self.scores = scores
+    self.updatedAt = updatedAt
+  }
 
   public var results: [PlayerResult] { scoreResults(scores.map(\.line)) }
 }
 
-public struct FamilyGame: Identifiable, Sendable, Equatable {
+public struct FamilyGame: Identifiable, Sendable, Equatable, Codable {
   public var id: String
   public var name: String
   public var type: GameType
@@ -67,6 +99,32 @@ public struct FamilyGame: Identifiable, Sendable, Equatable {
   public var createdBy: String
   public var members: [GameMember]
   public var matches: [GameMatch]
+  public var createdAt: Date?
+  /// The server's `updated_at` for this game, the version the device last saw. Nil until confirmed.
+  public var updatedAt: Date?
+
+  public init(
+    id: String, name: String, type: GameType, description: String, createdBy: String, members: [GameMember],
+    matches: [GameMatch], createdAt: Date? = nil, updatedAt: Date? = nil
+  ) {
+    self.id = id
+    self.name = name
+    self.type = type
+    self.description = description
+    self.createdBy = createdBy
+    self.members = members
+    self.matches = matches
+    self.createdAt = createdAt
+    self.updatedAt = updatedAt
+  }
+
+  /// Members by email and matches newest first, the order the screens (and the server query) use.
+  public func sortedChildren() -> FamilyGame {
+    var copy = self
+    copy.members.sort { $0.email < $1.email }
+    copy.matches.sort { $0.playedAt != $1.playedAt ? $0.playedAt > $1.playedAt : $0.id > $1.id }
+    return copy
+  }
 
   public var standings: [Standing] {
     buildStandings(
@@ -151,13 +209,15 @@ extension FamilyGame {
             azul: int(score["azul"]), amarillo: int(score["amarillo"]), verde: int(score["verde"]),
             morado: int(score["morado"]))
         }
-        return GameMatch(id: id, playedAt: playedAt, scores: scores)
+        return GameMatch(
+          id: id, playedAt: playedAt, scores: scores, updatedAt: (raw["updated_at"] as? String).flatMap(parseTimestamp))
       }
       .sorted { $0.playedAt != $1.playedAt ? $0.playedAt > $1.playedAt : $0.id > $1.id }
     return FamilyGame(
       id: id, name: name, type: GameType(storage: row["type"] as? String ?? ""),
       description: row["description"] as? String ?? "", createdBy: row["created_by"] as? String ?? "",
-      members: members, matches: matches)
+      members: members, matches: matches, createdAt: (row["created_at"] as? String).flatMap(parseTimestamp),
+      updatedAt: (row["updated_at"] as? String).flatMap(parseTimestamp))
   }
 }
 
@@ -194,4 +254,19 @@ public func parseWallClock(_ raw: String) -> Date? {
 /// Local wall-clock `yyyy-MM-ddTHH:mm:ss` (no offset), matching the column type.
 public func formatWallClock(_ date: Date) -> String {
   wallClock.string(from: date)
+}
+
+/// Parses a `timestamptz` as PostgREST returns it (microseconds and "+00:00" included).
+public func parseTimestamp(_ raw: String) -> Date? {
+  // ISO8601FormatStyle wants at most milliseconds, so trim extra fraction digits first.
+  var s = raw.replacingOccurrences(of: " ", with: "T")
+  if let dot = s.firstIndex(of: ".") {
+    let afterDot = s.index(after: dot)
+    let digitsEnd = s[afterDot...].firstIndex { !$0.isNumber } ?? s.endIndex
+    let ms = String(s[afterDot..<digitsEnd].prefix(3)).padding(toLength: 3, withPad: "0", startingAt: 0)
+    s.replaceSubrange(afterDot..<digitsEnd, with: ms)
+  }
+  if !s.hasSuffix("Z"), s.range(of: #"[+-]\d{2}(:?\d{2})?$"#, options: .regularExpression) == nil { s += "Z" }
+  return (try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(s))
+    ?? (try? Date.ISO8601FormatStyle().parse(s))
 }
