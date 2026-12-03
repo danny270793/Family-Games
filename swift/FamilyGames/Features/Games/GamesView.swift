@@ -9,6 +9,7 @@ struct GamesRootView: View {
   var body: some View {
     NavigationStack(path: $router.path) {
       GamesView()
+        .safeAreaInset(edge: .top, spacing: 0) { SyncBanner() }
         .navigationDestination(for: Route.self) { route in
           switch route {
           case .game(let id): GameDetailView(gameId: id)
@@ -17,7 +18,6 @@ struct GamesRootView: View {
           }
         }
     }
-    .safeAreaInset(edge: .top, spacing: 0) { SyncBanner() }
     .environment(router)
     .task { await model.loadIfNeeded() }
   }
