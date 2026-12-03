@@ -13,6 +13,19 @@ final class AppModel {
   private(set) var loaded = false
   var loadError: String?
   var actionError: String?
+  /// Changes saved on this device and not sent yet.
+  private(set) var ledgerPending = 0
+  /// Changes the server refused because the same record changed elsewhere; the user decides.
+  private(set) var ledgerConflicts: [LedgerAction] = []
+  private(set) var isOnline = true
+  /// Bumped whenever the device copy changes, so the sync screen reloads.
+  private(set) var ledgerVersion = 0
+  /// The device copy for the signed-in user (nil without a session or without a server config).
+  private var deviceLedger: DeviceLedger?
+  private var networkTask: Task<Void, Never>?
+
+  /// Changes that would be lost if the user signed out now.
+  var unsentCount: Int { ledgerPending + ledgerConflicts.count }
 
   init() {
     repo = FamilyConfig.fromBundle().map { FamilyRepository(config: $0) }
@@ -20,6 +33,67 @@ final class AppModel {
     if let repo {
       Task { await observeAuth(repo) }
     }
+    if isSignedIn { attachLedger() }
+  }
+
+  /// Opens the device copy for the signed-in user and keeps it in step with the network.
+  /// Until its first download succeeds, the screens keep reading the server.
+  func attachLedger() {
+    guard let repo, repo.userId != nil, deviceLedger == nil else { return }
+    let device = DeviceLedger(repo: repo)
+    deviceLedger = device
+    Task {
+      await device.syncNow()
+      await refreshLedgerStatus()
+      await reload()
+    }
+    networkTask?.cancel()
+    networkTask = Task {
+      for await online in NetworkMonitor().updates {
+        isOnline = online
+        if online { await syncNow() }
+      }
+    }
+  }
+
+  /// Sends what is waiting and brings the server's changes in.
+  func syncNow() async {
+    await deviceLedger?.syncNow()
+    await refreshLedgerStatus()
+    await reload()
+  }
+
+  /// Pull to refresh: sync when there is a device copy, otherwise just reload.
+  func refresh() async {
+    if deviceLedger != nil { await syncNow() } else { await reload() }
+  }
+
+  /// Counts what is pending and what needs a decision, from the device copy.
+  func refreshLedgerStatus() async {
+    guard let ledger = await deviceLedger?.snapshot() else {
+      ledgerPending = 0
+      ledgerConflicts = []
+      return
+    }
+    ledgerPending = ledger.pendingCount
+    ledgerConflicts = ledger.outbox.filter { $0.status == .conflict }
+    ledgerVersion += 1
+  }
+
+  /// The device copy, for the sync screen.
+  func currentLedger() async -> LocalLedger? { await deviceLedger?.snapshot() }
+
+  /// "Keep mine": send the conflicted change again so it replaces the other version.
+  func keepMine(_ id: UUID) async {
+    await deviceLedger?.keepMine(id)
+    await syncNow()
+  }
+
+  /// "Use the other version": keep the server's copy and drop my change.
+  func useServer(_ id: UUID) async {
+    await deviceLedger?.useServer(id)
+    await refreshLedgerStatus()
+    await reload()
   }
 
   private func observeAuth(_ repo: FamilyRepository) async {
@@ -27,7 +101,7 @@ final class AppModel {
       let signedIn = session != nil
       if signedIn != isSignedIn {
         isSignedIn = signedIn
-        if !signedIn { clear() }
+        if signedIn { attachLedger() } else { await detachLedger(); clear() }
       }
     }
   }
@@ -60,13 +134,26 @@ final class AppModel {
     try await repo.signIn(email: email, password: password)
     isSignedIn = true
     loaded = false
+    attachLedger()
     await reload()
   }
 
+  /// Sign-out erases this user's device copy, including changes not yet sent. The sign-out
+  /// screen warns about them first (`unsentCount`).
   func signOut() async {
+    await detachLedger()
     try? await repo?.signOut()
     isSignedIn = false
     clear()
+  }
+
+  private func detachLedger() async {
+    networkTask?.cancel()
+    networkTask = nil
+    await deviceLedger?.stop()
+    deviceLedger = nil
+    ledgerPending = 0
+    ledgerConflicts = []
   }
 
   private func clear() {
@@ -119,6 +206,7 @@ final class AppModel {
     guard let repo else { return .failure(GamesError("unexpected")) }
     do {
       let value = try await work(repo)
+      await refreshLedgerStatus()
       await reload()
       return .success(value)
     } catch let error as GamesError {
@@ -137,6 +225,7 @@ func gamesMessage(_ code: String) -> String {
   case "already_member": L("playerAlreadyAdded")
   case "at_least_two_players": L("atLeastTwoPlayers")
   case "name_required": L("fieldRequired")
+  case "offline": L("addPlayerNeedsConnection")
   default: L("unexpectedError")
   }
 }
