@@ -6,6 +6,11 @@ public enum LedgerReads {
   public struct Line: Equatable, Sendable {
     public var title: String
     public var detail: String
+
+    public init(title: String, detail: String) {
+      self.title = title
+      self.detail = detail
+    }
   }
 
   /// One line for [item], read from [game] (nil when that version does not have the row).
