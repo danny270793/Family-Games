@@ -53,6 +53,9 @@ public enum FamilyLog {
 /// which check membership, so failures come back as short codes.
 public final class FamilyRepository: Sendable {
   public let client: SupabaseClient
+  /// The device copy. Empty until the app attaches one after the first download; while it is
+  /// empty every read and write takes the direct path to Supabase.
+  public let ledgerQueue = LedgerQueue()
 
   static let gameSelect = "*, fg_game_members(*), fg_matches(*, fg_match_scores(*))"
 
@@ -95,18 +98,35 @@ public final class FamilyRepository: Sendable {
   // MARK: Games
 
   public func games() async throws -> [FamilyGame] {
+    if let sync = await ledgerQueue.current() { return await sync.current.liveGames }
+    return try await remoteGames()
+  }
+
+  public func game(id: String) async throws -> FamilyGame {
+    if let sync = await ledgerQueue.current() {
+      guard let game = await sync.current.liveGame(id) else { throw GamesError("game_not_found") }
+      return game
+    }
+    return try await remoteGame(id: id)
+  }
+
+  /// The server's games, ignoring the device copy (what a sync downloads).
+  func remoteGames() async throws -> [FamilyGame] {
     let response = try await client.from("fg_games").select(Self.gameSelect)
       .order("created_at", ascending: false).execute()
     return try FamilyGame.decodeList(response.data)
   }
 
-  public func game(id: String) async throws -> FamilyGame {
+  func remoteGame(id: String) async throws -> FamilyGame {
     let response = try await client.from("fg_games").select(Self.gameSelect).eq("id", value: id).single().execute()
     return try FamilyGame.decodeOne(response.data)
   }
 
   public func createGame(name: String, type: GameType, description: String) async throws -> String {
-    try await guarded {
+    if let sync = await ledgerQueue.current() {
+      return try await queuedCreateGame(name: name, type: type, description: description, sync: sync)
+    }
+    return try await guarded {
       let id: String = try await client.rpc(
         "fg_create_game",
         params: CreateGameParams(
@@ -118,6 +138,9 @@ public final class FamilyRepository: Sendable {
   }
 
   public func updateGame(id: String, name: String, type: GameType, description: String) async throws {
+    if let sync = await ledgerQueue.current() {
+      return try await queuedUpdateGame(id: id, name: name, type: type, description: description, sync: sync)
+    }
     try await guarded {
       try await client.from("fg_games").update(
         UpdateGame(
@@ -129,25 +152,38 @@ public final class FamilyRepository: Sendable {
   }
 
   public func deleteGame(id: String) async throws {
+    if let sync = await ledgerQueue.current() { return try await queuedDeleteGame(id: id, sync: sync) }
     try await guarded { try await client.rpc("fg_delete_game", params: ["p_game_id": id]).execute() }
   }
 
+  /// Needs the server: it looks the player up by email, which the device cannot do. With a
+  /// device copy attached it fails with `GamesError("offline")` when there is no connection,
+  /// and after it succeeds the new player is brought into the copy.
   public func addMember(gameId: String, email: String) async throws {
-    try await guarded {
-      try await client.rpc(
-        "fg_add_member",
-        params: ["p_game_id": gameId, "p_email": email.trimmingCharacters(in: .whitespacesAndNewlines)]
-      ).execute()
+    do {
+      try await guarded {
+        try await client.rpc(
+          "fg_add_member",
+          params: ["p_game_id": gameId, "p_email": email.trimmingCharacters(in: .whitespacesAndNewlines)]
+        ).execute()
+      }
+    } catch let error as URLError where error.code != .cancelled {
+      throw GamesError("offline")
     }
+    if let sync = await ledgerQueue.current() { _ = await sync.sync() }
   }
 
   public func removeMember(id: String) async throws {
+    if let sync = await ledgerQueue.current() { return try await queuedRemoveMember(id: id, sync: sync) }
     try await guarded { try await client.rpc("fg_remove_member", params: ["p_member_id": id]).execute() }
   }
 
   @discardableResult
   public func saveMatch(gameId: String, matchId: String?, playedAt: Date, scores: [ScoreDraft]) async throws -> String {
-    try await guarded {
+    if let sync = await ledgerQueue.current() {
+      return try await queuedSaveMatch(gameId: gameId, matchId: matchId, playedAt: playedAt, scores: scores, sync: sync)
+    }
+    return try await guarded {
       let id: String = try await client.rpc(
         "fg_save_match",
         params: SaveMatchParams(
@@ -158,6 +194,7 @@ public final class FamilyRepository: Sendable {
   }
 
   public func deleteMatch(id: String) async throws {
+    if let sync = await ledgerQueue.current() { return try await queuedDeleteMatch(id: id, sync: sync) }
     try await guarded { try await client.rpc("fg_delete_match", params: ["p_match_id": id]).execute() }
   }
 
