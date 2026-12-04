@@ -9,6 +9,7 @@ struct GamesRootView: View {
   var body: some View {
     NavigationStack(path: $router.path) {
       GamesView()
+        .safeAreaInset(edge: .top, spacing: 0) { SyncBanner() }
         .navigationDestination(for: Route.self) { route in
           switch route {
           case .game(let id): GameDetailView(gameId: id)
@@ -35,7 +36,7 @@ struct GamesView: View {
         ContentUnavailableView {
           Label(error, systemImage: "icloud.slash")
         } actions: {
-          Button(L("retry")) { Task { await model.reload() } }
+          Button(L("retry")) { Task { await model.refresh() } }
         }
       } else if model.games.isEmpty {
         ContentUnavailableView {
@@ -58,7 +59,7 @@ struct GamesView: View {
         Button(L("newGame"), systemImage: "plus") { showForm = true }
       }
     }
-    .refreshable { await model.reload() }
+    .refreshable { await model.refresh() }
     .sheet(isPresented: $showForm) {
       GameFormSheet(game: nil) { id in
         if let id { router.path.append(.game(id)) }

@@ -57,7 +57,7 @@ struct GameDetailView: View {
         }
       }
     }
-    .refreshable { await model.reload() }
+    .refreshable { await model.refresh() }
     .alert(L("noPlayers"), isPresented: $noPlayers) {
       Button(L("ok"), role: .cancel) {}
     }

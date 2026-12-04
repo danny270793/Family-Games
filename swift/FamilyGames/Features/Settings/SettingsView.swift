@@ -54,8 +54,13 @@ struct SettingsView: View {
       }
     }
     .navigationTitle(L("settings"))
-    .confirmationDialog(L("signOut"), isPresented: $confirmSignOut) {
+    .confirmationDialog(
+      L("signOut"), isPresented: $confirmSignOut,
+      titleVisibility: model.unsentCount > 0 ? .visible : .automatic
+    ) {
       Button(L("signOut"), role: .destructive) { Task { await model.signOut() } }
+    } message: {
+      if model.unsentCount > 0 { Text(L("syncUnsentWarning", model.unsentCount)) }
     }
     .sheet(isPresented: $showEmail) { EmailSheet { message = $0 } }
     .sheet(isPresented: $showPassword) { PasswordSheet { message = $0 } }
