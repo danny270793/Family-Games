@@ -30,8 +30,10 @@ struct GamesView: View {
 
   var body: some View {
     Group {
-      if model.loading && !model.loaded {
+      if model.showsLoader {
         ProgressView()
+      } else if !model.loaded && model.hasSavedCopy {
+        Color.clear
       } else if let error = model.loadError, model.games.isEmpty {
         ContentUnavailableView {
           Label(error, systemImage: "icloud.slash")
