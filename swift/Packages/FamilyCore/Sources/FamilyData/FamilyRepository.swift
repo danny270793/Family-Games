@@ -53,8 +53,8 @@ public enum FamilyLog {
 /// which check membership, so failures come back as short codes.
 public final class FamilyRepository: Sendable {
   public let client: SupabaseClient
-  /// The device copy. Empty until the app attaches one after the first download; while it is
-  /// empty every read and write takes the direct path to Supabase.
+  /// The device copy. Attached at start when an earlier run already downloaded it, otherwise after the
+  /// first download; while it is empty every read and write takes the direct path to Supabase.
   public let ledgerQueue = LedgerQueue()
 
   static let gameSelect = "*, fg_game_members(*), fg_matches(*, fg_match_scores(*))"
@@ -158,7 +158,7 @@ public final class FamilyRepository: Sendable {
 
   /// Needs the server: it looks the player up by email, which the device cannot do. With a
   /// device copy attached it fails with `GamesError("offline")` when there is no connection,
-  /// and after it succeeds the new player is brought into the copy.
+  /// and after it succeeds the new player is brought into the copy in the background.
   public func addMember(gameId: String, email: String) async throws {
     do {
       try await guarded {
@@ -170,7 +170,7 @@ public final class FamilyRepository: Sendable {
     } catch let error as URLError where error.code != .cancelled {
       throw GamesError("offline")
     }
-    if let sync = await ledgerQueue.current() { _ = await sync.sync() }
+    if let sync = await ledgerQueue.current() { sendInBackground(sync) }
   }
 
   public func removeMember(id: String) async throws {
