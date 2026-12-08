@@ -16,10 +16,17 @@ extension FamilyRepository {
     return game
   }
 
-  /// Queues [action], shows [games] at once and tries to send.
+  /// Queues [action] and shows [games] at once. It returns after the disk write; the upload runs in the
+  /// background, so a slow connection never holds up the caller. The screens are told to reload when it ends.
   private func commit(_ action: LedgerAction, games: [FamilyGame] = [], sync: LedgerSync) async throws {
     try await sync.enqueue(action, games: games)
-    _ = await sync.sync()
+    sendInBackground(sync)
+  }
+
+  /// Sends what is queued without making the caller wait, then tells the app to reload from the device copy.
+  func sendInBackground(_ sync: LedgerSync) {
+    let queue = ledgerQueue
+    sync.syncInBackground { await queue.notifyChange() }
   }
 
   func queuedCreateGame(name: String, type: GameType, description: String, sync: LedgerSync) async throws -> String {

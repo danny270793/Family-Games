@@ -17,15 +17,29 @@ public actor LedgerStore {
       .appendingPathComponent("family_local", isDirectory: true)
   }
 
-  private func folder(_ userId: String) throws -> URL {
+  private nonisolated static func folderURL(root: URL, userId: String) -> URL {
     let safe = userId.replacingOccurrences(of: #"[^a-zA-Z0-9_\-]"#, with: "_", options: .regularExpression)
-    let dir = root.appendingPathComponent(safe, isDirectory: true)
+    return root.appendingPathComponent(safe, isDirectory: true)
+  }
+
+  private nonisolated static func fileURL(root: URL, userId: String) -> URL {
+    folderURL(root: root, userId: userId).appendingPathComponent("ledger.json")
+  }
+
+  private func folder(_ userId: String) throws -> URL {
+    let dir = Self.folderURL(root: root, userId: userId)
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     return dir
   }
 
   private func file(_ userId: String) throws -> URL {
     try folder(userId).appendingPathComponent("ledger.json")
+  }
+
+  /// Whether a ledger file exists for [userId]. Cheap and synchronous, so a screen can know at
+  /// launch that saved data is coming and skip its loader.
+  public nonisolated func hasSavedCopy(userId: String) -> Bool {
+    FileManager.default.fileExists(atPath: Self.fileURL(root: root, userId: userId).path)
   }
 
   /// The saved ledger for [userId], or an empty one when there is none.
