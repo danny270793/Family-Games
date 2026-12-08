@@ -11,6 +11,10 @@ final class AppModel {
   private(set) var games: [FamilyGame] = []
   private(set) var loading = false
   private(set) var loaded = false
+  /// A copy of this user's data is saved on the device, so the screens fill in at once and never need a loader.
+  private(set) var hasSavedCopy = false
+  /// Only the very first run, with nothing saved yet, waits behind a loader.
+  var showsLoader: Bool { loading && !loaded && !hasSavedCopy }
   var loadError: String?
   var actionError: String?
   /// Changes saved on this device and not sent yet.
@@ -37,15 +41,23 @@ final class AppModel {
   }
 
   /// Opens the device copy for the signed-in user and keeps it in step with the network.
-  /// Until its first download succeeds, the screens keep reading the server.
+  /// A copy saved by an earlier run is shown at once with no network; the first sync of the run
+  /// then runs in the background. Only the very first run reads the server before showing data.
   func attachLedger() {
-    guard let repo, repo.userId != nil, deviceLedger == nil else { return }
+    guard let repo, let uid = repo.userId, deviceLedger == nil else { return }
+    hasSavedCopy = LedgerStore.shared.hasSavedCopy(userId: uid)
     let device = DeviceLedger(repo: repo)
     deviceLedger = device
     Task {
-      await device.syncNow()
+      await repo.ledgerQueue.setOnChange { [weak self] in
+        Task { @MainActor in await self?.backgroundWorkEnded() }
+      }
+      await device.start()
       await refreshLedgerStatus()
-      await reload()
+      // Saved data first, from the device, with no network; the very first run has none, so its
+      // sync (which reloads when done) is the first read.
+      if hasSavedCopy { await reload() }
+      await syncNow()
     }
     networkTask?.cancel()
     networkTask = Task {
@@ -54,6 +66,12 @@ final class AppModel {
         if online { await syncNow() }
       }
     }
+  }
+
+  /// An upload or download ended in the background: show what the device copy holds now.
+  private func backgroundWorkEnded() async {
+    await refreshLedgerStatus()
+    await reload()
   }
 
   /// Sends what is waiting and brings the server's changes in.
@@ -117,10 +135,13 @@ final class AppModel {
 
   func reload() async {
     guard let repo, isSignedIn else { return }
+    // Open the device copy first, so this read never goes to the network while a saved copy exists.
+    await deviceLedger?.start()
     loading = true
     defer { loading = false }
     do {
-      games = try await repo.games()
+      let latest = try await repo.games()
+      if latest != games { games = latest }
       loadError = nil
       loaded = true
     } catch {
@@ -150,6 +171,7 @@ final class AppModel {
   private func detachLedger() async {
     networkTask?.cancel()
     networkTask = nil
+    await repo?.ledgerQueue.setOnChange(nil)
     await deviceLedger?.stop()
     deviceLedger = nil
     ledgerPending = 0
@@ -158,6 +180,7 @@ final class AppModel {
 
   private func clear() {
     games = []
+    hasSavedCopy = false
     loaded = false
     loadError = nil
   }
