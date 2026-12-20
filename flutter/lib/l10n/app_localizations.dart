@@ -842,6 +842,12 @@ abstract class AppLocalizations {
   /// **'Current streak'**
   String get currentWinStreak;
 
+  /// No description provided for @gamesPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Games played'**
+  String get gamesPlayed;
+
   /// No description provided for @highestScore.
   ///
   /// In en, this message translates to:
@@ -859,12 +865,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Longest losing streak'**
   String get longestLosingStreak;
-
-  /// No description provided for @currentLosingStreak.
-  ///
-  /// In en, this message translates to:
-  /// **'Current losing streak'**
-  String get currentLosingStreak;
 
   /// No description provided for @lowestScore.
   ///
@@ -1009,6 +1009,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Purple'**
   String get categoryPurple;
+
+  /// No description provided for @categoryLeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaders'**
+  String get categoryLeaders;
+
+  /// No description provided for @categoryCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Cities'**
+  String get categoryCities;
 }
 
 class _AppLocalizationsDelegate
