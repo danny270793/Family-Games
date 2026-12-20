@@ -108,6 +108,8 @@ String wonderCategoryLabel(AppLocalizations l10n, WonderCategory category) =>
       WonderCategory.amarillo => l10n.categoryYellow,
       WonderCategory.verde => l10n.categoryGreen,
       WonderCategory.morado => l10n.categoryPurple,
+      WonderCategory.leaders => l10n.categoryLeaders,
+      WonderCategory.cities => l10n.categoryCities,
     };
 
 Color wonderCategoryColor(WonderCategory category) => switch (category) {
@@ -118,6 +120,15 @@ Color wonderCategoryColor(WonderCategory category) => switch (category) {
   WonderCategory.amarillo => const Color(0xFFC49212),
   WonderCategory.verde => const Color(0xFF3E7C59),
   WonderCategory.morado => const Color(0xFF6E4B8A),
+  WonderCategory.leaders => Colors.black,
+  WonderCategory.cities => Colors.black,
+};
+
+/// Rows without a colored dot show an icon instead.
+IconData? wonderCategoryIcon(WonderCategory category) => switch (category) {
+  WonderCategory.leaders => Icons.account_circle,
+  WonderCategory.cities => Icons.apartment,
+  _ => null,
 };
 
 String gamesErrorMessage(AppLocalizations l10n, String code) => switch (code) {
