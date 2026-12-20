@@ -14,7 +14,17 @@ enum GameType {
   };
 }
 
-enum WonderCategory { maravilla, monedas, rojo, azul, amarillo, verde, morado }
+enum WonderCategory {
+  maravilla,
+  monedas,
+  rojo,
+  azul,
+  amarillo,
+  verde,
+  morado,
+  leaders,
+  cities,
+}
 
 class GameMember {
   const GameMember({
@@ -48,6 +58,8 @@ class MatchScore {
     required this.amarillo,
     required this.verde,
     required this.morado,
+    this.leaders = 0,
+    this.cities = 0,
   });
 
   final String userId;
@@ -60,6 +72,8 @@ class MatchScore {
   final int amarillo;
   final int verde;
   final int morado;
+  final int leaders;
+  final int cities;
 
   factory MatchScore.fromMap(Map<String, dynamic> map) {
     return MatchScore(
@@ -73,6 +87,8 @@ class MatchScore {
       amarillo: _asInt(map['amarillo']),
       verde: _asInt(map['verde']),
       morado: _asInt(map['morado']),
+      leaders: _asInt(map['leaders']),
+      cities: _asInt(map['cities']),
     );
   }
 
