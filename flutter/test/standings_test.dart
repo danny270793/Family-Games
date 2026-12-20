@@ -171,8 +171,8 @@ void main() {
     expect(highlights.currentStreakEmails, ['b@x.com']);
     expect(highlights.longestLosingStreak, 2);
     expect(highlights.longestLosingStreakEmails, ['b@x.com']);
-    expect(highlights.currentLosingStreak, 1);
-    expect(highlights.currentLosingStreakEmails, ['a@x.com']);
+    expect(highlights.mostGamesPlayed, 3);
+    expect(highlights.mostGamesPlayedEmails, ['a@x.com', 'b@x.com']);
     expect(highlights.lowestScore, 1);
     expect(highlights.worstWinRatePercent, 33);
     expect(highlights.worstWinRateEmails, ['b@x.com']);
