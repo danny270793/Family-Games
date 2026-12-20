@@ -124,10 +124,10 @@
   "records": "Récords",
   "longestWinStreak": "Mayor racha",
   "currentWinStreak": "Racha actual",
+  "gamesPlayed": "Partidas jugadas",
   "highestScore": "Mayor puntaje",
   "bestWinRate": "Mejor porcentaje",
   "longestLosingStreak": "Mayor racha de derrotas",
-  "currentLosingStreak": "Racha de derrotas",
   "lowestScore": "Menor puntaje",
   "worstWinRate": "Peor porcentaje",
   "standings": "Clasificación",
@@ -151,5 +151,7 @@
   "categoryBlue": "Azul",
   "categoryYellow": "Amarillo",
   "categoryGreen": "Verde",
-  "categoryPurple": "Morado"
+  "categoryPurple": "Morado",
+  "categoryLeaders": "Líderes",
+  "categoryCities": "Ciudades"
 }
