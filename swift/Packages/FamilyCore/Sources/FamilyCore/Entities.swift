@@ -10,7 +10,7 @@ public enum GameType: String, CaseIterable, Sendable, Codable {
 }
 
 public enum WonderCategory: String, CaseIterable, Sendable {
-  case maravilla, monedas, rojo, azul, amarillo, verde, morado
+  case maravilla, monedas, rojo, azul, amarillo, verde, morado, leaders, cities
 }
 
 public struct GameMember: Identifiable, Sendable, Equatable, Codable {
@@ -36,10 +36,12 @@ public struct MatchScore: Sendable, Equatable, Codable {
   public var amarillo: Int
   public var verde: Int
   public var morado: Int
+  public var leaders: Int
+  public var cities: Int
 
   public init(
     userId: String, email: String, points: Int, maravilla: Int = 0, monedas: Int = 0, rojo: Int = 0,
-    azul: Int = 0, amarillo: Int = 0, verde: Int = 0, morado: Int = 0
+    azul: Int = 0, amarillo: Int = 0, verde: Int = 0, morado: Int = 0, leaders: Int = 0, cities: Int = 0
   ) {
     self.userId = userId
     self.email = email
@@ -51,6 +53,8 @@ public struct MatchScore: Sendable, Equatable, Codable {
     self.amarillo = amarillo
     self.verde = verde
     self.morado = morado
+    self.leaders = leaders
+    self.cities = cities
   }
 
   public var line: ScoreLine { ScoreLine(userId: userId, email: email, points: points) }
@@ -64,6 +68,8 @@ public struct MatchScore: Sendable, Equatable, Codable {
     case .amarillo: amarillo
     case .verde: verde
     case .morado: morado
+    case .leaders: leaders
+    case .cities: cities
     }
   }
 
@@ -144,10 +150,12 @@ public struct ScoreDraft: Sendable, Equatable, Encodable {
   public var amarillo = 0
   public var verde = 0
   public var morado = 0
+  public var leaders = 0
+  public var cities = 0
 
   public init(
     userId: String, points: Int, maravilla: Int = 0, monedas: Int = 0, rojo: Int = 0, azul: Int = 0,
-    amarillo: Int = 0, verde: Int = 0, morado: Int = 0
+    amarillo: Int = 0, verde: Int = 0, morado: Int = 0, leaders: Int = 0, cities: Int = 0
   ) {
     self.userId = userId
     self.points = points
@@ -158,11 +166,13 @@ public struct ScoreDraft: Sendable, Equatable, Encodable {
     self.amarillo = amarillo
     self.verde = verde
     self.morado = morado
+    self.leaders = leaders
+    self.cities = cities
   }
 
   enum CodingKeys: String, CodingKey {
     case userId = "user_id"
-    case points, maravilla, monedas, rojo, azul, amarillo, verde, morado
+    case points, maravilla, monedas, rojo, azul, amarillo, verde, morado, leaders, cities
   }
 }
 
@@ -207,7 +217,7 @@ extension FamilyGame {
             userId: userId, email: score["email"] as? String ?? "", points: int(score["points"]),
             maravilla: int(score["maravilla"]), monedas: int(score["monedas"]), rojo: int(score["rojo"]),
             azul: int(score["azul"]), amarillo: int(score["amarillo"]), verde: int(score["verde"]),
-            morado: int(score["morado"]))
+            morado: int(score["morado"]), leaders: int(score["leaders"]), cities: int(score["cities"]))
         }
         return GameMatch(
           id: id, playedAt: playedAt, scores: scores, updatedAt: (raw["updated_at"] as? String).flatMap(parseTimestamp))
