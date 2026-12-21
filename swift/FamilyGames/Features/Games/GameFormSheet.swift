@@ -22,6 +22,7 @@ struct GameFormSheet: View {
           Picker(L("gameType"), selection: $type) {
             Text(L("gameTypeSevenWonders")).tag(GameType.sevenWonders)
             Text(L("gameTypeOther")).tag(GameType.other)
+            Text(L("gameTypeRanking")).tag(GameType.ranking)
           }
           .pickerStyle(.segmented)
           TextField(L("gameDescription"), text: $details, axis: .vertical)
