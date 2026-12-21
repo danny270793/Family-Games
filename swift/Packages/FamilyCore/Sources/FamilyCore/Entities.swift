@@ -3,9 +3,16 @@ import Foundation
 public enum GameType: String, CaseIterable, Sendable, Codable {
   case sevenWonders = "seven_wonders"
   case other
+  /// Players are put in order. The app stores each place as points: with n players the first
+  /// place gets n, the last gets 1, so the usual rules (highest wins) still apply.
+  case ranking
 
   public init(storage raw: String) {
-    self = raw == "seven_wonders" ? .sevenWonders : .other
+    switch raw {
+    case "seven_wonders": self = .sevenWonders
+    case "ranking": self = .ranking
+    default: self = .other
+    }
   }
 }
 
