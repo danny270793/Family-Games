@@ -662,6 +662,24 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get gameTypeOther;
 
+  /// No description provided for @gameTypeRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking'**
+  String get gameTypeRanking;
+
+  /// No description provided for @scoringRuleRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking: players are put in order. The first place gets the most points.'**
+  String get scoringRuleRanking;
+
+  /// No description provided for @placementOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Placement (drag to reorder)'**
+  String get placementOrder;
+
   /// No description provided for @gameDescription.
   ///
   /// In en, this message translates to:
