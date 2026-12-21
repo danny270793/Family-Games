@@ -121,6 +121,10 @@ class _GameFormSheetState extends State<_GameFormSheet> {
                   value: GameType.other,
                   label: Text(l10n.gameTypeOther),
                 ),
+                ButtonSegment(
+                  value: GameType.ranking,
+                  label: Text(l10n.gameTypeRanking),
+                ),
               ],
               selected: {_type},
               onSelectionChanged: _saving
