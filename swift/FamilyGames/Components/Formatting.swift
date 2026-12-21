@@ -5,6 +5,7 @@ func gameTypeLabel(_ type: GameType) -> String {
   switch type {
   case .sevenWonders: L("gameTypeSevenWonders")
   case .other: L("gameTypeOther")
+  case .ranking: L("gameTypeRanking")
   }
 }
 

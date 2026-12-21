@@ -148,9 +148,11 @@ class _GameStatisticsSectionState extends State<GameStatisticsSection> {
           ),
           const SizedBox(height: 4),
           Text(
-            game.type == GameType.sevenWonders
-                ? l10n.scoringRuleSeven
-                : l10n.scoringRuleOther,
+            switch (game.type) {
+              GameType.sevenWonders => l10n.scoringRuleSeven,
+              GameType.ranking => l10n.scoringRuleRanking,
+              GameType.other => l10n.scoringRuleOther,
+            },
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
               height: 1.35,

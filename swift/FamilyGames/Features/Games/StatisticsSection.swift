@@ -19,10 +19,18 @@ struct StatisticsSection: View {
     return first...last
   }
 
+  private var scoringRule: String {
+    switch game.type {
+    case .sevenWonders: L("scoringRuleSeven")
+    case .ranking: L("scoringRuleRanking")
+    case .other: L("scoringRuleOther")
+    }
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text(L("statistics")).font(.headline)
-      Text(game.type == .sevenWonders ? L("scoringRuleSeven") : L("scoringRuleOther"))
+      Text(scoringRule)
         .font(.footnote).foregroundStyle(.secondary)
       if let bounds, game.matches.isEmpty == false {
         content(bounds: bounds)

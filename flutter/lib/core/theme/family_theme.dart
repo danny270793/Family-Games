@@ -97,6 +97,7 @@ ThemeData _theme(ColorScheme scheme, Color scaffold) {
 String gameTypeLabel(AppLocalizations l10n, GameType type) => switch (type) {
   GameType.sevenWonders => l10n.gameTypeSevenWonders,
   GameType.other => l10n.gameTypeOther,
+  GameType.ranking => l10n.gameTypeRanking,
 };
 
 String wonderCategoryLabel(AppLocalizations l10n, WonderCategory category) =>

@@ -38,7 +38,7 @@ private final class PlayerDraft: Identifiable {
   }
 
   func isValid(for type: GameType) -> Bool {
-    if type == .other { return Self.ok(points) }
+    if type != .sevenWonders { return Self.ok(points) }
     return WonderCategory.allCases.allSatisfy { Self.ok(categories[$0] ?? "") }
   }
 
@@ -60,6 +60,8 @@ struct MatchEditorView: View {
   let matchId: String?
 
   @State private var drafts: [PlayerDraft] = []
+  /// Player ids in placement order for ranking games (first place first).
+  @State private var order: [String] = []
   @State private var playedAt = Date.now
   @State private var ready = false
   @State private var saving = false
@@ -92,6 +94,7 @@ struct MatchEditorView: View {
     .task {
       guard !ready, let game else { return }
       drafts = game.members.map { PlayerDraft(member: $0, match: match, type: game.type) }
+      order = match.map { $0.scores.sorted { $0.points > $1.points }.map(\.userId) } ?? []
       playedAt = match?.playedAt ?? .now
       ready = true
     }
@@ -106,9 +109,28 @@ struct MatchEditorView: View {
     }
   }
 
+  /// The selected players in placement order. Players not yet in the order go to the end.
+  private func ranked(_ selected: [PlayerDraft]) -> [PlayerDraft] {
+    let byId = Dictionary(uniqueKeysWithValues: selected.map { ($0.userId, $0) })
+    let known = order.compactMap { byId[$0] }
+    return known + selected.filter { draft in !order.contains(draft.userId) }
+  }
+
+  /// Points per selected player: the total for seven wonders and other games, and the
+  /// placement (first place gets the most) for ranking games.
+  private func points(for game: FamilyGame, selected: [PlayerDraft]) -> [String: Int] {
+    guard game.type == .ranking else {
+      return Dictionary(uniqueKeysWithValues: selected.map { ($0.userId, $0.total(for: game.type)) })
+    }
+    let ordered = ranked(selected)
+    return Dictionary(uniqueKeysWithValues: ordered.enumerated().map { ($1.userId, ordered.count - $0) })
+  }
+
   private func form(_ game: FamilyGame) -> some View {
     let selected = drafts.filter(\.selected)
-    let results = scoreResults(selected.map { ScoreLine(userId: $0.userId, email: $0.email, points: $0.total(for: game.type)) })
+    let points = points(for: game, selected: selected)
+    let results = scoreResults(selected.map { ScoreLine(userId: $0.userId, email: $0.email, points: points[$0.userId] ?? 0) })
+    let placement = ranked(selected)
     return Form {
       Section {
         DatePicker(L("matchDate"), selection: $playedAt, displayedComponents: .date)
@@ -129,7 +151,30 @@ struct MatchEditorView: View {
       }
       ForEach(drafts) { draft in
         PlayerScoreSection(
-          draft: draft, type: game.type, won: results.contains { $0.userId == draft.userId && $0.won }, enabled: !saving)
+          draft: draft, type: game.type,
+          badge: game.type == .ranking
+            ? (placement.firstIndex { $0.userId == draft.userId }.map { "\($0 + 1)" } ?? "")
+            : "\(points[draft.userId] ?? 0)",
+          won: results.contains { $0.userId == draft.userId && $0.won }, enabled: !saving)
+      }
+      if game.type == .ranking, placement.count >= 2 {
+        Section {
+          ForEach(placement) { draft in
+            HStack {
+              Text("\((placement.firstIndex { $0.userId == draft.userId } ?? 0) + 1)").font(.headline).monospacedDigit()
+                .frame(width: 28, alignment: .leading)
+              Text(draft.email).lineLimit(1)
+            }
+          }
+          .onMove { from, to in
+            var ids = placement.map(\.userId)
+            ids.move(fromOffsets: from, toOffset: to)
+            order = ids
+          }
+        } header: {
+          Text(L("placementOrder"))
+        }
+        .environment(\.editMode, .constant(.active))
       }
       Section {
         Button {
@@ -157,6 +202,7 @@ struct MatchEditorView: View {
     }
     saving = true
     defer { saving = false }
+    let points = points(for: game, selected: selected)
     let scores = selected.map { draft -> ScoreDraft in
       if game.type == .sevenWonders {
         return ScoreDraft(
@@ -165,7 +211,7 @@ struct MatchEditorView: View {
           azul: draft.value(.azul), amarillo: draft.value(.amarillo), verde: draft.value(.verde),
           morado: draft.value(.morado), leaders: draft.value(.leaders), cities: draft.value(.cities))
       }
-      return ScoreDraft(userId: draft.userId, points: draft.pointsValue)
+      return ScoreDraft(userId: draft.userId, points: points[draft.userId] ?? 0)
     }
     if let code = await model.saveMatch(gameId: game.id, matchId: matchId, playedAt: playedAt, scores: scores) {
       message = gamesMessage(code)
@@ -189,6 +235,8 @@ struct MatchEditorView: View {
 private struct PlayerScoreSection: View {
   @Bindable var draft: PlayerDraft
   let type: GameType
+  /// Right side of the row: the total, or the place for ranking games.
+  let badge: String
   let won: Bool
   let enabled: Bool
 
@@ -199,14 +247,14 @@ private struct PlayerScoreSection: View {
           Text(draft.email).lineLimit(1)
           if draft.selected, won { Image(systemName: "trophy.fill").foregroundStyle(Color.accentColor).font(.caption) }
           Spacer()
-          if draft.selected { Text("\(draft.total(for: type))").font(.title3.bold()).monospacedDigit() }
+          if draft.selected { Text(badge).font(.title3.bold()).monospacedDigit() }
         }
       }
       .disabled(!enabled)
       if draft.selected {
         if type == .other {
           ScoreField(label: L("points"), enabled: enabled, text: $draft.points)
-        } else {
+        } else if type == .sevenWonders {
           ForEach(WonderCategory.allCases, id: \.self) { category in
             ScoreField(
               label: wonderLabel(category), color: wonderColor(category), symbol: wonderSymbol(category),

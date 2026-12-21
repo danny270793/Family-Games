@@ -45,6 +45,8 @@ class _MatchViewState extends State<_MatchView> {
   GameMatch? _match;
   DateTime _playedAt = DateTime.now();
   final List<_Draft> _drafts = [];
+  /// Player ids in placement order for ranking games (first place first).
+  List<String> _order = [];
   bool _loading = true;
   bool _saving = false;
   String? _error;
@@ -82,6 +84,11 @@ class _MatchViewState extends State<_MatchView> {
     setState(() {
       _game = game;
       _match = match;
+      _order = match == null
+          ? []
+          : (List.of(match.scores)..sort((a, b) => b.points.compareTo(a.points)))
+                .map((score) => score.userId)
+                .toList();
       _playedAt = match?.playedAt ?? DateTime.now();
       _drafts
         ..clear()
@@ -97,6 +104,32 @@ class _MatchViewState extends State<_MatchView> {
       draft.dispose();
     }
     super.dispose();
+  }
+
+  /// The selected players in placement order. Players not yet in the order go to the end.
+  List<_Draft> _ranked(List<_Draft> selected) {
+    final byId = {for (final draft in selected) draft.userId: draft};
+    return [
+      for (final id in _order)
+        if (byId[id] != null) byId[id]!,
+      for (final draft in selected)
+        if (!_order.contains(draft.userId)) draft,
+    ];
+  }
+
+  /// Points per selected player: the total for seven wonders and other games, and the
+  /// placement (first place gets the most) for ranking games.
+  Map<String, int> _points(List<_Draft> selected) {
+    final game = _game;
+    if (game == null) return {};
+    if (game.type != GameType.ranking) {
+      return {for (final draft in selected) draft.userId: _total(draft)};
+    }
+    final ordered = _ranked(selected);
+    return {
+      for (var i = 0; i < ordered.length; i++)
+        ordered[i].userId: ordered.length - i,
+    };
   }
 
   int _total(_Draft draft) {
@@ -169,6 +202,7 @@ class _MatchViewState extends State<_MatchView> {
         return;
       }
     }
+    final points = _points(selected);
     setState(() => _saving = true);
     final error = await _cubit.saveMatch(
       gameId: game.id,
@@ -190,7 +224,7 @@ class _MatchViewState extends State<_MatchView> {
                   leaders: draft.value(WonderCategory.leaders),
                   cities: draft.value(WonderCategory.cities),
                 )
-              : ScoreDraft(userId: draft.userId, points: draft.pointsValue()),
+              : ScoreDraft(userId: draft.userId, points: points[draft.userId] ?? 0),
       ],
     );
     if (!mounted) return;
@@ -242,12 +276,14 @@ class _MatchViewState extends State<_MatchView> {
     }
     final game = _game!;
     final selected = _drafts.where((draft) => draft.selected).toList();
+    final points = _points(selected);
+    final placement = _ranked(selected);
     final lines = [
       for (final draft in selected)
         ScoreLine(
           userId: draft.userId,
           email: draft.email,
-          points: _total(draft),
+          points: points[draft.userId] ?? 0,
         ),
     ];
     final results = scoreResults(lines);
@@ -300,12 +336,56 @@ class _MatchViewState extends State<_MatchView> {
               child: _PlayerScoreCard(
                 draft: draft,
                 type: game.type,
-                total: _total(draft),
+                total: game.type == GameType.ranking
+                    ? placement.indexOf(draft) + 1
+                    : _total(draft),
                 won: results.any(
                   (row) => row.userId == draft.userId && row.won,
                 ),
                 enabled: !_saving,
                 onChanged: () => setState(() {}),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (game.type == GameType.ranking && placement.length >= 2) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+              child: Text(
+                l10n.placementOrder,
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Card(
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
+                child: ReorderableListView(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  buildDefaultDragHandles: false,
+                  onReorderItem: (oldIndex, newIndex) {
+                    final ids = [for (final draft in placement) draft.userId];
+                    ids.insert(newIndex, ids.removeAt(oldIndex));
+                    setState(() => _order = ids);
+                  },
+                  children: [
+                    for (var i = 0; i < placement.length; i++)
+                      ListTile(
+                        key: ValueKey(placement[i].userId),
+                        leading: CircleAvatar(
+                          radius: 14,
+                          child: Text('${i + 1}'),
+                        ),
+                        title: Text(placement[i].email),
+                        trailing: ReorderableDragStartListener(
+                          index: i,
+                          child: const Icon(Icons.drag_handle_rounded),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -573,7 +653,7 @@ class _Draft {
   int value(WonderCategory category) => _parse(categories[category]!.text);
 
   bool isValid(GameType type) {
-    if (type == GameType.other) return _ok(points.text);
+    if (type != GameType.sevenWonders) return _ok(points.text);
     return WonderCategory.values.every(
       (category) => _ok(categories[category]!.text),
     );

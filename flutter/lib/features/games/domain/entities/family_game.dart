@@ -2,15 +2,22 @@ import 'standings.dart';
 
 enum GameType {
   sevenWonders,
-  other;
+  other,
+  /// Players are put in order; each place is stored as points (first place gets the most).
+  ranking;
 
   static GameType fromStorage(String raw) {
-    return raw == 'seven_wonders' ? GameType.sevenWonders : GameType.other;
+    return switch (raw) {
+      'seven_wonders' => GameType.sevenWonders,
+      'ranking' => GameType.ranking,
+      _ => GameType.other,
+    };
   }
 
   String get storageValue => switch (this) {
     GameType.sevenWonders => 'seven_wonders',
     GameType.other => 'other',
+    GameType.ranking => 'ranking',
   };
 }
 
