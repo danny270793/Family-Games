@@ -315,6 +315,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameTypeOther => 'Other';
 
   @override
+  String get gameTypeRanking => 'Ranking';
+
+  @override
+  String get scoringRuleRanking =>
+      'Ranking: players are put in order. The first place gets the most points.';
+
+  @override
+  String get placementOrder => 'Placement (drag to reorder)';
+
+  @override
   String get gameDescription => 'Description';
 
   @override
