@@ -30,9 +30,10 @@ public struct Standing: Sendable, Equatable, Identifiable {
 }
 
 public func sevenWondersTotal(
-  maravilla: Int, monedas: Int, rojo: Int, azul: Int, amarillo: Int, verde: Int, morado: Int
+  maravilla: Int, monedas: Int, rojo: Int, azul: Int, amarillo: Int, verde: Int, morado: Int,
+  leaders: Int = 0, cities: Int = 0
 ) -> Int {
-  maravilla + monedas + rojo + azul + amarillo + verde + morado
+  maravilla + monedas + rojo + azul + amarillo + verde + morado + leaders + cities
 }
 
 /// Highest score wins. Every lower score is a loss. Players tied for the
@@ -142,8 +143,8 @@ public struct RangeHighlights: Sendable, Equatable {
   public var bestWinRateEmails: [String] = []
   public var longestLosingStreak = 0
   public var longestLosingStreakEmails: [String] = []
-  public var currentLosingStreak = 0
-  public var currentLosingStreakEmails: [String] = []
+  public var mostGamesPlayed = 0
+  public var mostGamesPlayedEmails: [String] = []
   public var lowestScore: Int?
   public var lowestScoreEmails: [String] = []
   public var worstWinRatePercent: Int?
@@ -158,8 +159,8 @@ public func buildRangeHighlights(members: [ScoreLine], matches: [DatedMatch]) ->
   var best: [String: Int] = [:]
   var current: [String: Int] = [:]
   var longestLoss: [String: Int] = [:]
-  var currentLoss: [String: Int] = [:]
   var played: [String: Int] = [:]
+  var currentLoss: [String: Int] = [:]
   var wins: [String: Int] = [:]
   var highScore: Int?
   var highScoreEmails = Set<String>()
@@ -191,11 +192,11 @@ public func buildRangeHighlights(members: [ScoreLine], matches: [DatedMatch]) ->
       played[result.userId, default: 0] += 1
       let run = result.won ? (current[result.userId] ?? 0) + 1 : 0
       current[result.userId] = run
-      let losses = result.lost ? (currentLoss[result.userId] ?? 0) + 1 : 0
-      currentLoss[result.userId] = losses
       if result.won { wins[result.userId, default: 0] += 1 }
       if run > (best[result.userId] ?? 0) { best[result.userId] = run }
-      if losses > (longestLoss[result.userId] ?? 0) { longestLoss[result.userId] = losses }
+      let losing = result.lost ? (currentLoss[result.userId] ?? 0) + 1 : 0
+      currentLoss[result.userId] = losing
+      if losing > (longestLoss[result.userId] ?? 0) { longestLoss[result.userId] = losing }
     }
   }
 
@@ -223,14 +224,14 @@ public func buildRangeHighlights(members: [ScoreLine], matches: [DatedMatch]) ->
   let longest = leaders(best, emails)
   let active = leaders(current, emails)
   let longestLosses = leaders(longestLoss, emails)
-  let activeLosses = leaders(currentLoss, emails)
+  let mostPlayed = leaders(played, emails)
   return RangeHighlights(
     longestStreak: longest.0, longestStreakEmails: longest.1,
     currentStreak: active.0, currentStreakEmails: active.1,
     highestScore: highScore, highestScoreEmails: highScoreEmails.sorted(),
     bestWinRatePercent: bestRate, bestWinRateEmails: bestEmails.sorted(),
     longestLosingStreak: longestLosses.0, longestLosingStreakEmails: longestLosses.1,
-    currentLosingStreak: activeLosses.0, currentLosingStreakEmails: activeLosses.1,
+    mostGamesPlayed: mostPlayed.0, mostGamesPlayedEmails: mostPlayed.1,
     lowestScore: lowScore, lowestScoreEmails: lowScoreEmails.sorted(),
     worstWinRatePercent: worstRate, worstWinRateEmails: worstEmails.sorted())
 }

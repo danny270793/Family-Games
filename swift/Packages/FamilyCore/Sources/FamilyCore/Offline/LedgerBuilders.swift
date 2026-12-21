@@ -108,9 +108,9 @@ public enum LedgerBuilders {
           userId: d.userId, email: member.email,
           points: sevenWondersTotal(
             maravilla: d.maravilla, monedas: d.monedas, rojo: d.rojo, azul: d.azul, amarillo: d.amarillo,
-            verde: d.verde, morado: d.morado),
+            verde: d.verde, morado: d.morado, leaders: d.leaders, cities: d.cities),
           maravilla: d.maravilla, monedas: d.monedas, rojo: d.rojo, azul: d.azul, amarillo: d.amarillo,
-          verde: d.verde, morado: d.morado)
+          verde: d.verde, morado: d.morado, leaders: d.leaders, cities: d.cities)
       }
       return MatchScore(userId: d.userId, email: member.email, points: d.points)
     }

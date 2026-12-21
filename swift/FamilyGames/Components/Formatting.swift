@@ -17,6 +17,8 @@ func wonderLabel(_ category: WonderCategory) -> String {
   case .amarillo: L("categoryYellow")
   case .verde: L("categoryGreen")
   case .morado: L("categoryPurple")
+  case .leaders: L("categoryLeaders")
+  case .cities: L("categoryCities")
   }
 }
 
@@ -29,6 +31,16 @@ func wonderColor(_ category: WonderCategory) -> Color {
   case .amarillo: Color(red: 0xC4 / 255, green: 0x92 / 255, blue: 0x12 / 255)
   case .verde: Color(red: 0x3E / 255, green: 0x7C / 255, blue: 0x59 / 255)
   case .morado: Color(red: 0x6E / 255, green: 0x4B / 255, blue: 0x8A / 255)
+  case .leaders, .cities: Color.black
+  }
+}
+
+/// Rows without a colored dot in the match editor show a symbol instead.
+func wonderSymbol(_ category: WonderCategory) -> String? {
+  switch category {
+  case .leaders: "person.crop.circle.fill"
+  case .cities: "building.2.fill"
+  default: nil
   }
 }
 

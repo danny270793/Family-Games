@@ -111,6 +111,8 @@ class _MatchViewState extends State<_MatchView> {
         amarillo: draft.value(WonderCategory.amarillo),
         verde: draft.value(WonderCategory.verde),
         morado: draft.value(WonderCategory.morado),
+        leaders: draft.value(WonderCategory.leaders),
+        cities: draft.value(WonderCategory.cities),
       );
     }
     return draft.pointsValue();
@@ -185,6 +187,8 @@ class _MatchViewState extends State<_MatchView> {
                   amarillo: draft.value(WonderCategory.amarillo),
                   verde: draft.value(WonderCategory.verde),
                   morado: draft.value(WonderCategory.morado),
+                  leaders: draft.value(WonderCategory.leaders),
+                  cities: draft.value(WonderCategory.cities),
                 )
               : ScoreDraft(userId: draft.userId, points: draft.pointsValue()),
       ],
@@ -474,11 +478,13 @@ class _PlayerScoreCard extends StatelessWidget {
                   ],
                   decoration: InputDecoration(
                     labelText: wonderCategoryLabel(l10n, category),
-                    prefixIcon: Icon(
-                      Icons.circle,
-                      size: 14,
-                      color: wonderCategoryColor(category),
-                    ),
+                    prefixIcon: wonderCategoryIcon(category) != null
+                        ? Icon(wonderCategoryIcon(category))
+                        : Icon(
+                            Icons.circle,
+                            size: 14,
+                            color: wonderCategoryColor(category),
+                          ),
                   ),
                   onChanged: (_) => onChanged(),
                 ),
@@ -537,6 +543,8 @@ class _Draft {
           score.amarillo == 0 &&
           score.verde == 0 &&
           score.morado == 0 &&
+          score.leaders == 0 &&
+          score.cities == 0 &&
           score.points != 0) {
         draft.categories[WonderCategory.maravilla]!.text = '${score.points}';
       } else if (type == GameType.sevenWonders) {
@@ -549,6 +557,8 @@ class _Draft {
         draft.categories[WonderCategory.amarillo]!.text = _text(score.amarillo);
         draft.categories[WonderCategory.verde]!.text = _text(score.verde);
         draft.categories[WonderCategory.morado]!.text = _text(score.morado);
+        draft.categories[WonderCategory.leaders]!.text = _text(score.leaders);
+        draft.categories[WonderCategory.cities]!.text = _text(score.cities);
       } else {
         draft.points.text = '${score.points}';
       }

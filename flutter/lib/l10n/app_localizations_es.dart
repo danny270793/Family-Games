@@ -424,6 +424,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get currentWinStreak => 'Racha actual';
 
   @override
+  String get gamesPlayed => 'Partidas jugadas';
+
+  @override
   String get highestScore => 'Mayor puntaje';
 
   @override
@@ -431,9 +434,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get longestLosingStreak => 'Mayor racha de derrotas';
-
-  @override
-  String get currentLosingStreak => 'Racha de derrotas';
 
   @override
   String get lowestScore => 'Menor puntaje';
@@ -509,4 +509,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get categoryPurple => 'Morado';
+
+  @override
+  String get categoryLeaders => 'Líderes';
+
+  @override
+  String get categoryCities => 'Ciudades';
 }

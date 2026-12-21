@@ -122,13 +122,13 @@ struct RecordGrid: View {
     func rate(_ value: Int?) -> String { value.map { "\($0)%" } ?? "—" }
     return [
       Record(label: L("longestWinStreak"), value: "\(h.longestStreak)", names: h.longestStreakEmails),
-      Record(label: L("currentWinStreak"), value: "\(h.currentStreak)", names: h.currentStreakEmails),
-      Record(label: L("highestScore"), value: score(h.highestScore), names: h.highestScoreEmails),
-      Record(label: L("bestWinRate"), value: rate(h.bestWinRatePercent), names: h.bestWinRateEmails),
       Record(label: L("longestLosingStreak"), value: "\(h.longestLosingStreak)", names: h.longestLosingStreakEmails, negative: true),
-      Record(label: L("currentLosingStreak"), value: "\(h.currentLosingStreak)", names: h.currentLosingStreakEmails, negative: true),
+      Record(label: L("highestScore"), value: score(h.highestScore), names: h.highestScoreEmails),
       Record(label: L("lowestScore"), value: score(h.lowestScore), names: h.lowestScoreEmails, negative: true),
+      Record(label: L("bestWinRate"), value: rate(h.bestWinRatePercent), names: h.bestWinRateEmails),
       Record(label: L("worstWinRate"), value: rate(h.worstWinRatePercent), names: h.worstWinRateEmails, negative: true),
+      Record(label: L("currentWinStreak"), value: "\(h.currentStreak)", names: h.currentStreakEmails),
+      Record(label: L("gamesPlayed"), value: "\(h.mostGamesPlayed)", names: h.mostGamesPlayedEmails),
     ]
   }
 
@@ -161,7 +161,6 @@ struct StandingRow: View {
       Text(mine ? "\(standing.email) · \(L("you"))" : standing.email).lineLimit(1)
       Spacer()
       count(L("wins"), standing.wins)
-      count(L("losses"), standing.losses)
     }
     .padding(12)
     .background(mine ? Color.accentColor.opacity(0.14) : Color.secondary.opacity(0.08), in: .rect(cornerRadius: 14))

@@ -224,9 +224,10 @@ class _GameStatisticsSectionState extends State<GameStatisticsSection> {
                     names: highlights.longestStreakEmails,
                   ),
                   _Record(
-                    label: l10n.currentWinStreak,
-                    value: '${highlights.currentStreak}',
-                    names: highlights.currentStreakEmails,
+                    label: l10n.longestLosingStreak,
+                    value: '${highlights.longestLosingStreak}',
+                    names: highlights.longestLosingStreakEmails,
+                    negative: true,
                   ),
                   _Record(
                     label: l10n.highestScore,
@@ -234,25 +235,6 @@ class _GameStatisticsSectionState extends State<GameStatisticsSection> {
                         ? '—'
                         : '${highlights.highestScore}',
                     names: highlights.highestScoreEmails,
-                  ),
-                  _Record(
-                    label: l10n.bestWinRate,
-                    value: highlights.bestWinRatePercent == null
-                        ? '—'
-                        : '${highlights.bestWinRatePercent}%',
-                    names: highlights.bestWinRateEmails,
-                  ),
-                  _Record(
-                    label: l10n.longestLosingStreak,
-                    value: '${highlights.longestLosingStreak}',
-                    names: highlights.longestLosingStreakEmails,
-                    negative: true,
-                  ),
-                  _Record(
-                    label: l10n.currentLosingStreak,
-                    value: '${highlights.currentLosingStreak}',
-                    names: highlights.currentLosingStreakEmails,
-                    negative: true,
                   ),
                   _Record(
                     label: l10n.lowestScore,
@@ -263,12 +245,29 @@ class _GameStatisticsSectionState extends State<GameStatisticsSection> {
                     negative: true,
                   ),
                   _Record(
+                    label: l10n.bestWinRate,
+                    value: highlights.bestWinRatePercent == null
+                        ? '—'
+                        : '${highlights.bestWinRatePercent}%',
+                    names: highlights.bestWinRateEmails,
+                  ),
+                  _Record(
                     label: l10n.worstWinRate,
                     value: highlights.worstWinRatePercent == null
                         ? '—'
                         : '${highlights.worstWinRatePercent}%',
                     names: highlights.worstWinRateEmails,
                     negative: true,
+                  ),
+                  _Record(
+                    label: l10n.currentWinStreak,
+                    value: '${highlights.currentStreak}',
+                    names: highlights.currentStreakEmails,
+                  ),
+                  _Record(
+                    label: l10n.gamesPlayed,
+                    value: '${highlights.mostGamesPlayed}',
+                    names: highlights.mostGamesPlayedEmails,
                   ),
                 ],
               ),
@@ -384,8 +383,6 @@ class _StandingRow extends StatelessWidget {
                 ),
               ),
               _Count(label: l10n.wins, value: standing.wins),
-              const SizedBox(width: 12),
-              _Count(label: l10n.losses, value: standing.losses),
             ],
           ),
         ),

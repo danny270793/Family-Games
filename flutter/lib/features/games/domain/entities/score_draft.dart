@@ -9,6 +9,8 @@ class ScoreDraft {
     this.amarillo = 0,
     this.verde = 0,
     this.morado = 0,
+    this.leaders = 0,
+    this.cities = 0,
   });
 
   final String userId;
@@ -20,6 +22,8 @@ class ScoreDraft {
   final int amarillo;
   final int verde;
   final int morado;
+  final int leaders;
+  final int cities;
 
   Map<String, dynamic> toJson() => {
     'user_id': userId,
@@ -31,5 +35,7 @@ class ScoreDraft {
     'amarillo': amarillo,
     'verde': verde,
     'morado': morado,
+    'leaders': leaders,
+    'cities': cities,
   };
 }

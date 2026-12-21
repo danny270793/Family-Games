@@ -163,7 +163,7 @@ struct MatchEditorView: View {
           userId: draft.userId, points: draft.total(for: game.type),
           maravilla: draft.value(.maravilla), monedas: draft.value(.monedas), rojo: draft.value(.rojo),
           azul: draft.value(.azul), amarillo: draft.value(.amarillo), verde: draft.value(.verde),
-          morado: draft.value(.morado))
+          morado: draft.value(.morado), leaders: draft.value(.leaders), cities: draft.value(.cities))
       }
       return ScoreDraft(userId: draft.userId, points: draft.pointsValue)
     }
@@ -209,7 +209,8 @@ private struct PlayerScoreSection: View {
         } else {
           ForEach(WonderCategory.allCases, id: \.self) { category in
             ScoreField(
-              label: wonderLabel(category), color: wonderColor(category), enabled: enabled,
+              label: wonderLabel(category), color: wonderColor(category), symbol: wonderSymbol(category),
+              enabled: enabled,
               text: Binding(get: { draft.categories[category] ?? "" }, set: { draft.categories[category] = $0 }))
           }
         }
@@ -222,12 +223,14 @@ private struct PlayerScoreSection: View {
 private struct ScoreField: View {
   let label: String
   var color: Color?
+  var symbol: String?
   let enabled: Bool
   @Binding var text: String
 
   var body: some View {
     HStack {
       if let color { Circle().fill(color).frame(width: 12, height: 12) }
+      if let symbol { Image(systemName: symbol).foregroundStyle(.primary).frame(width: 14) }
       Text(label)
       TextField("0", text: $text)
         .keyboardType(.numbersAndPunctuation)

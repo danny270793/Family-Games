@@ -50,8 +50,18 @@ int sevenWondersTotal({
   required int amarillo,
   required int verde,
   required int morado,
+  int leaders = 0,
+  int cities = 0,
 }) {
-  return maravilla + monedas + rojo + azul + amarillo + verde + morado;
+  return maravilla +
+      monedas +
+      rojo +
+      azul +
+      amarillo +
+      verde +
+      morado +
+      leaders +
+      cities;
 }
 
 /// Highest score wins. Every lower score is a loss. Players tied for the
@@ -166,8 +176,8 @@ class RangeHighlights {
     required this.bestWinRateEmails,
     required this.longestLosingStreak,
     required this.longestLosingStreakEmails,
-    required this.currentLosingStreak,
-    required this.currentLosingStreakEmails,
+    required this.mostGamesPlayed,
+    required this.mostGamesPlayedEmails,
     required this.lowestScore,
     required this.lowestScoreEmails,
     required this.worstWinRatePercent,
@@ -184,8 +194,8 @@ class RangeHighlights {
   final List<String> bestWinRateEmails;
   final int longestLosingStreak;
   final List<String> longestLosingStreakEmails;
-  final int currentLosingStreak;
-  final List<String> currentLosingStreakEmails;
+  final int mostGamesPlayed;
+  final List<String> mostGamesPlayedEmails;
   final int? lowestScore;
   final List<String> lowestScoreEmails;
   final int? worstWinRatePercent;
@@ -313,7 +323,7 @@ RangeHighlights buildRangeHighlights({
   final longest = _leaders(best, emails);
   final active = _leaders(current, emails);
   final longestLosses = _leaders(longestLoss, emails);
-  final activeLosses = _leaders(currentLoss, emails);
+  final mostPlayed = _leaders(played, emails);
   int? bestRate;
   int? worstRate;
   final rateEmails = <String>[];
@@ -354,8 +364,8 @@ RangeHighlights buildRangeHighlights({
     bestWinRateEmails: rateEmails,
     longestLosingStreak: longestLosses.$1,
     longestLosingStreakEmails: longestLosses.$2,
-    currentLosingStreak: activeLosses.$1,
-    currentLosingStreakEmails: activeLosses.$2,
+    mostGamesPlayed: mostPlayed.$1,
+    mostGamesPlayedEmails: mostPlayed.$2,
     lowestScore: lowScore,
     lowestScoreEmails: lowScoreEmails.toList()..sort(),
     worstWinRatePercent: worstRate,

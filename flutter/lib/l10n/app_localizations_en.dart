@@ -423,6 +423,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currentWinStreak => 'Current streak';
 
   @override
+  String get gamesPlayed => 'Games played';
+
+  @override
   String get highestScore => 'Highest score';
 
   @override
@@ -430,9 +433,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get longestLosingStreak => 'Longest losing streak';
-
-  @override
-  String get currentLosingStreak => 'Current losing streak';
 
   @override
   String get lowestScore => 'Lowest score';
@@ -507,4 +507,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryPurple => 'Purple';
+
+  @override
+  String get categoryLeaders => 'Leaders';
+
+  @override
+  String get categoryCities => 'Cities';
 }

@@ -144,10 +144,10 @@
   "records": "Records",
   "longestWinStreak": "Longest win streak",
   "currentWinStreak": "Current streak",
+  "gamesPlayed": "Games played",
   "highestScore": "Highest score",
   "bestWinRate": "Best win rate",
   "longestLosingStreak": "Longest losing streak",
-  "currentLosingStreak": "Current losing streak",
   "lowestScore": "Lowest score",
   "worstWinRate": "Worst win rate",
   "standings": "Standings",
@@ -171,5 +171,7 @@
   "categoryBlue": "Blue",
   "categoryYellow": "Yellow",
   "categoryGreen": "Green",
-  "categoryPurple": "Purple"
+  "categoryPurple": "Purple",
+  "categoryLeaders": "Leaders",
+  "categoryCities": "Cities"
 }

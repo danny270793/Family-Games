@@ -26,6 +26,13 @@ private func day(_ d: Int) -> Date { Date(timeIntervalSince1970: Double(d) * 864
     sevenWondersTotal(maravilla: 10, monedas: 3, rojo: 7, azul: 4, amarillo: 2, verde: 6, morado: 5) == 37)
 }
 
+@Test func leadersAndCitiesCountTowardsTheSevenWondersTotal() {
+  #expect(
+    sevenWondersTotal(
+      maravilla: 10, monedas: 3, rojo: 7, azul: 4, amarillo: 2, verde: 6, morado: 5, leaders: 4, cities: 3)
+      == 44)
+}
+
 @Test func standingsRankByWinsThenFewerLosses() {
   let standings = buildStandings(
     members: [line("a", 0), line("b", 0)],
@@ -81,8 +88,8 @@ private func day(_ d: Int) -> Date { Date(timeIntervalSince1970: Double(d) * 864
   #expect(highlights.currentStreakEmails == ["b@x.com"])
   #expect(highlights.longestLosingStreak == 2)
   #expect(highlights.longestLosingStreakEmails == ["b@x.com"])
-  #expect(highlights.currentLosingStreak == 1)
-  #expect(highlights.currentLosingStreakEmails == ["a@x.com"])
+  #expect(highlights.mostGamesPlayed == 3)
+  #expect(highlights.mostGamesPlayedEmails == ["a@x.com", "b@x.com"])
   #expect(highlights.lowestScore == 1)
   #expect(highlights.worstWinRatePercent == 33)
   #expect(highlights.worstWinRateEmails == ["b@x.com"])
