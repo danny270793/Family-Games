@@ -664,6 +664,23 @@
         }
       }
     },
+    "gameTypeRanking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranking"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranking"
+          }
+        }
+      }
+    },
     "gameTypeSevenWonders": {
       "extractionState": "manual",
       "localizations": {
@@ -1072,6 +1089,23 @@
         }
       }
     },
+    "placementOrder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placement (drag to reorder)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posiciones (arrastra para ordenar)"
+          }
+        }
+      }
+    },
     "playerAlreadyAdded": {
       "extractionState": "manual",
       "localizations": {
@@ -1323,6 +1357,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gana quien tiene más puntos. Quien tiene menos suma una derrota. Si empatan en el primer lugar, todos empatados ganan."
+          }
+        }
+      }
+    },
+    "scoringRuleRanking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranking: players are put in order. The first place gets the most points."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranking: los jugadores se ordenan. El primer puesto obtiene más puntos."
           }
         }
       }
